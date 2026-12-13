@@ -1,0 +1,54 @@
+{
+  "name": "retail API (synthetic)",
+  "window_hours": 24,
+  "controls": {
+    "mfa_enforced": true,
+    "bot_management": true,
+    "object_authorization_tests": true,
+    "centralized_logging": true,
+    "alerting": true
+  },
+  "endpoints": [
+    {
+      "path": "/api/products",
+      "method": "GET",
+      "requests": 85000,
+      "unique_ips": 21000,
+      "not_found": 400,
+      "forbidden": 60,
+      "distinct_object_ids": 9000,
+      "distinct_user_agents": 2400,
+      "avg_response_bytes": 18000,
+      "rate_limit_hits": 140,
+      "rate_limit_enforced": true
+    },
+    {
+      "path": "/api/login",
+      "method": "POST",
+      "requests": 12000,
+      "unique_ips": 9000,
+      "not_found": 10,
+      "forbidden": 5,
+      "distinct_object_ids": 0,
+      "distinct_user_agents": 1800,
+      "avg_response_bytes": 4000,
+      "rate_limit_hits": 90,
+      "rate_limit_enforced": true,
+      "auth_failures": 700,
+      "auth_successes": 10500
+    },
+    {
+      "path": "/api/orders/{id}",
+      "method": "GET",
+      "requests": 30000,
+      "unique_ips": 14000,
+      "not_found": 250,
+      "forbidden": 180,
+      "distinct_object_ids": 22000,
+      "distinct_user_agents": 1500,
+      "avg_response_bytes": 4000,
+      "rate_limit_hits": 45,
+      "rate_limit_enforced": true
+    }
+  ]
+}

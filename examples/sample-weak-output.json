@@ -1,0 +1,160 @@
+{
+  "tool": "api-abuse-detection-analyzer",
+  "version": "1.0.0",
+  "name": "legacy API under attack (synthetic)",
+  "window_hours": 24,
+  "score": 0,
+  "grade": "F",
+  "verdict": "SEVERE ABUSE",
+  "endpoints_analyzed": 4,
+  "total_requests": 245000,
+  "endpoints": [
+    {
+      "endpoint": "POST /api/login",
+      "requests": 120000.0,
+      "requests_per_ip": 2.0,
+      "auth_failure_rate": 0.7619,
+      "not_found_rate": 0.0001,
+      "forbidden_rate": 0.0,
+      "probe_rate": 0.0001,
+      "object_ids_per_1000_requests": 0.0
+    },
+    {
+      "endpoint": "GET /api/users/{id}",
+      "requests": 90000.0,
+      "requests_per_ip": 3.0,
+      "auth_failure_rate": 0.0,
+      "not_found_rate": 0.2222,
+      "forbidden_rate": 0.2778,
+      "probe_rate": 0.5,
+      "object_ids_per_1000_requests": 777.8
+    },
+    {
+      "endpoint": "POST /api/export",
+      "requests": 20000.0,
+      "requests_per_ip": 40.0,
+      "auth_failure_rate": 0.0,
+      "not_found_rate": 0.005,
+      "forbidden_rate": 0.0025,
+      "probe_rate": 0.0075,
+      "object_ids_per_1000_requests": 5.0
+    },
+    {
+      "endpoint": "GET /api/v1/items",
+      "requests": 15000.0,
+      "requests_per_ip": 3.8,
+      "auth_failure_rate": 0.0,
+      "not_found_rate": 0.4,
+      "forbidden_rate": 0.0333,
+      "probe_rate": 0.4333,
+      "object_ids_per_1000_requests": 133.3
+    }
+  ],
+  "findings": [
+    {
+      "endpoint": "GET /api/users/{id}",
+      "pattern": "bola_probing",
+      "severity": "critical",
+      "owasp_api_top10_2023": "API1:2023 Broken Object Level Authorization",
+      "evidence": "70000 distinct object IDs touched with a 50% 403/404 probe rate - sequential/random ID enumeration against other users' objects.",
+      "fix": "Enforce per-object authorization on every request (never trust client-supplied IDs), use unguessable IDs, add object-access anomaly alerts, and cover BOLA cases in automated tests."
+    },
+    {
+      "endpoint": "GET /api/v1/items",
+      "pattern": "bola_probing",
+      "severity": "critical",
+      "owasp_api_top10_2023": "API1:2023 Broken Object Level Authorization",
+      "evidence": "2000 distinct object IDs touched with a 43% 403/404 probe rate - sequential/random ID enumeration against other users' objects.",
+      "fix": "Enforce per-object authorization on every request (never trust client-supplied IDs), use unguessable IDs, add object-access anomaly alerts, and cover BOLA cases in automated tests."
+    },
+    {
+      "endpoint": "POST /api/login",
+      "pattern": "credential_stuffing",
+      "severity": "critical",
+      "owasp_api_top10_2023": "API2:2023 Broken Authentication",
+      "evidence": "80000 auth failures (76% failure rate) from 60000 IPs, with 64 success(es) after failures - possible account takeover.",
+      "fix": "Rate-limit and challenge login attempts per IP/account, screen passwords against breached-password lists, enforce MFA, and force resets + session revocation for accounts that succeeded after failure bursts."
+    },
+    {
+      "endpoint": "(global)",
+      "pattern": "mfa_not_enforced",
+      "severity": "high",
+      "owasp_api_top10_2023": "API2:2023 Broken Authentication",
+      "evidence": "Credential attacks detected and MFA is not declared as enforced.",
+      "fix": "Enforce MFA (phishing-resistant where possible) so stuffed passwords alone cannot take accounts."
+    },
+    {
+      "endpoint": "GET /api/users/{id}",
+      "pattern": "missing_rate_limiting",
+      "severity": "high",
+      "owasp_api_top10_2023": "API4:2023 Unrestricted Resource Consumption",
+      "evidence": "No rate limiting declared on an endpoint with 90000 requests in the window.",
+      "fix": "Enforce per-IP and per-account rate limits with 429 responses and alerting before abuse scales."
+    },
+    {
+      "endpoint": "GET /api/v1/items",
+      "pattern": "missing_rate_limiting",
+      "severity": "high",
+      "owasp_api_top10_2023": "API4:2023 Unrestricted Resource Consumption",
+      "evidence": "No rate limiting declared on an endpoint with 15000 requests in the window.",
+      "fix": "Enforce per-IP and per-account rate limits with 429 responses and alerting before abuse scales."
+    },
+    {
+      "endpoint": "POST /api/export",
+      "pattern": "missing_rate_limiting",
+      "severity": "high",
+      "owasp_api_top10_2023": "API4:2023 Unrestricted Resource Consumption",
+      "evidence": "No rate limiting declared on an endpoint with 20000 requests in the window (business-critical).",
+      "fix": "Enforce per-IP and per-account rate limits with 429 responses and alerting before abuse scales."
+    },
+    {
+      "endpoint": "POST /api/export",
+      "pattern": "scraping",
+      "severity": "high",
+      "owasp_api_top10_2023": "API4:2023 Unrestricted Resource Consumption",
+      "evidence": "20000 requests, 40.0 requests/IP, 2 distinct user agent(s) - bulk harvesting pattern.",
+      "fix": "Per-client quotas and pagination caps, bot management/fingerprinting, signed or authenticated access for bulk data, and contractual/technical throttling of harvesters."
+    },
+    {
+      "endpoint": "POST /api/login",
+      "pattern": "missing_rate_limiting",
+      "severity": "high",
+      "owasp_api_top10_2023": "API4:2023 Unrestricted Resource Consumption",
+      "evidence": "No rate limiting declared on an endpoint with 120000 requests in the window.",
+      "fix": "Enforce per-IP and per-account rate limits with 429 responses and alerting before abuse scales."
+    },
+    {
+      "endpoint": "(global)",
+      "pattern": "no_alerting",
+      "severity": "medium",
+      "owasp_api_top10_2023": "API10:2023 Unsafe Consumption of APIs (logging/monitoring)",
+      "evidence": "Abuse signals present but alerting is not declared; detection depends on someone looking.",
+      "fix": "Alert on auth-failure rate, probe rate, and per-client volume anomalies with an on-call path."
+    },
+    {
+      "endpoint": "(global)",
+      "pattern": "no_centralized_logging",
+      "severity": "medium",
+      "owasp_api_top10_2023": "API10:2023 Unsafe Consumption of APIs (logging/monitoring)",
+      "evidence": "Abuse signals present but centralized API logging is not declared.",
+      "fix": "Ship gateway/auth logs centrally with alerting on the patterns in this report."
+    },
+    {
+      "endpoint": "GET /api/v1/items",
+      "pattern": "deprecated_endpoint_traffic",
+      "severity": "medium",
+      "owasp_api_top10_2023": "API9:2023 Improper Inventory Management",
+      "evidence": "Deprecated endpoint still received 15000 requests - old versions usually miss current auth fixes.",
+      "fix": "Sunset the version, redirect legitimate clients, and monitor until traffic reaches zero."
+    },
+    {
+      "endpoint": "POST /api/export",
+      "pattern": "resource_abuse",
+      "severity": "medium",
+      "owasp_api_top10_2023": "API4:2023 Unrestricted Resource Consumption",
+      "evidence": "Average response 8000000 bytes across 20000 requests - bandwidth/cost exhaustion risk.",
+      "fix": "Cap page sizes and export sizes, compress, cache, and put expensive endpoints behind quotas and timeouts."
+    }
+  ],
+  "summary": "4 endpoint(s), 245000 requests; 13 finding(s), 3 critical."
+}

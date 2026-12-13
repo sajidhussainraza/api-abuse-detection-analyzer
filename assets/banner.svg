@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="API Abuse Detection Analyzer">
+  <rect width="1280" height="360" fill="#0B1F3A"/>
+  <rect x="0" y="348" width="1280" height="12" fill="#F5A623"/>
+  <circle cx="1120" cy="90" r="150" fill="#12325E"/>
+  <circle cx="1180" cy="300" r="90" fill="#12325E"/>
+  <rect x="70" y="52" width="64" height="8" fill="#F5A623"/>
+  <text x="70" y="140" font-family="Segoe UI, Arial, sans-serif" font-size="54" font-weight="700" fill="#EAF1FA"><tspan x="70" dy="0">API Abuse</tspan><tspan x="70" dy="62">Detection Analyzer</tspan></text>
+  <text x="70" y="242" font-family="Segoe UI, Arial, sans-serif" font-size="25" fill="#9FB6D4">Detect credential stuffing, scraping and BOLA probing in declared API traffic summaries.</text>
+  <text x="70" y="322" font-family="Segoe UI, Arial, sans-serif" font-size="21" fill="#F5A623">Sajid Hussain Raza  |  Cyber Legends  |  Dependency-free Python CLI</text>
+</svg>

@@ -1,0 +1,64 @@
+{
+  "name": "legacy API under attack (synthetic)",
+  "window_hours": 24,
+  "controls": {},
+  "endpoints": [
+    {
+      "path": "/api/login",
+      "method": "POST",
+      "requests": 120000,
+      "unique_ips": 60000,
+      "not_found": 10,
+      "forbidden": 5,
+      "distinct_object_ids": 0,
+      "distinct_user_agents": 200,
+      "avg_response_bytes": 4000,
+      "rate_limit_hits": 0,
+      "rate_limit_enforced": false,
+      "auth_failures": 80000,
+      "auth_successes": 25000,
+      "success_after_failures": 64
+    },
+    {
+      "path": "/api/users/{id}",
+      "method": "GET",
+      "requests": 90000,
+      "unique_ips": 30000,
+      "not_found": 20000,
+      "forbidden": 25000,
+      "distinct_object_ids": 70000,
+      "distinct_user_agents": 150,
+      "avg_response_bytes": 4000,
+      "rate_limit_hits": 0,
+      "rate_limit_enforced": false
+    },
+    {
+      "path": "/api/export",
+      "method": "POST",
+      "requests": 20000,
+      "unique_ips": 500,
+      "not_found": 100,
+      "forbidden": 50,
+      "distinct_object_ids": 100,
+      "distinct_user_agents": 2,
+      "avg_response_bytes": 8000000,
+      "rate_limit_hits": 0,
+      "rate_limit_enforced": false,
+      "business_critical": true
+    },
+    {
+      "path": "/api/v1/items",
+      "method": "GET",
+      "requests": 15000,
+      "unique_ips": 4000,
+      "not_found": 6000,
+      "forbidden": 500,
+      "distinct_object_ids": 2000,
+      "distinct_user_agents": 300,
+      "avg_response_bytes": 4000,
+      "rate_limit_hits": 3,
+      "rate_limit_enforced": false,
+      "deprecated": true
+    }
+  ]
+}

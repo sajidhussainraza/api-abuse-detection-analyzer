@@ -1,0 +1,24 @@
+API Abuse Detection Analyzer v1.0.0
+API: fintech API (synthetic)  Window: 24 hour(s)
+Abuse-resistance score: 62/100  Grade: C  Verdict: ABUSE SIGNALS
+3 endpoint(s), 363000 requests; 4 finding(s), 0 critical.
+
+Findings (most severe first):
+  [HIGH] missing_rate_limiting on GET /api/catalog
+      Evidence: No rate limiting declared on an endpoint with 300000 requests in the window.
+      OWASP API Security Top 10 (2023): API4:2023 Unrestricted Resource Consumption
+      Fix: Enforce per-IP and per-account rate limits with 429 responses and alerting before abuse scales.
+  [HIGH] credential_stuffing on POST /api/login
+      Evidence: 14000 auth failures (33% failure rate) from 26000 IPs.
+      OWASP API Security Top 10 (2023): API2:2023 Broken Authentication
+      Fix: Rate-limit and challenge login attempts per IP/account, screen passwords against breached-password lists, enforce MFA, and force resets + session revocation for accounts that succeeded after failure bursts.
+  [MEDIUM] no_alerting on (global)
+      Evidence: Abuse signals present but alerting is not declared; detection depends on someone looking.
+      OWASP API Security Top 10 (2023): API10:2023 Unsafe Consumption of APIs (logging/monitoring)
+      Fix: Alert on auth-failure rate, probe rate, and per-client volume anomalies with an on-call path.
+  [MEDIUM] scraping on GET /api/catalog
+      Evidence: 300000 requests, 333.3 requests/IP, 3 distinct user agent(s) - bulk harvesting pattern.
+      OWASP API Security Top 10 (2023): API4:2023 Unrestricted Resource Consumption
+      Fix: Per-client quotas and pagination caps, bot management/fingerprinting, signed or authenticated access for bulk data, and contractual/technical throttling of harvesters.
+
+Declared-summary analysis only: this tool reads counters you export and never sends traffic to an API.

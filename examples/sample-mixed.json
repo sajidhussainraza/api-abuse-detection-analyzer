@@ -1,0 +1,55 @@
+{
+  "name": "fintech API (synthetic)",
+  "window_hours": 24,
+  "controls": {
+    "mfa_enforced": true,
+    "bot_management": false,
+    "object_authorization_tests": false,
+    "centralized_logging": true,
+    "alerting": false
+  },
+  "endpoints": [
+    {
+      "path": "/api/login",
+      "method": "POST",
+      "requests": 45000,
+      "unique_ips": 26000,
+      "not_found": 10,
+      "forbidden": 5,
+      "distinct_object_ids": 0,
+      "distinct_user_agents": 900,
+      "avg_response_bytes": 4000,
+      "rate_limit_hits": 300,
+      "rate_limit_enforced": true,
+      "auth_failures": 14000,
+      "auth_successes": 28000,
+      "success_after_failures": 0
+    },
+    {
+      "path": "/api/accounts/{id}",
+      "method": "GET",
+      "requests": 18000,
+      "unique_ips": 6000,
+      "not_found": 1200,
+      "forbidden": 2100,
+      "distinct_object_ids": 15000,
+      "distinct_user_agents": 700,
+      "avg_response_bytes": 4000,
+      "rate_limit_hits": 20,
+      "rate_limit_enforced": true
+    },
+    {
+      "path": "/api/catalog",
+      "method": "GET",
+      "requests": 300000,
+      "unique_ips": 900,
+      "not_found": 300,
+      "forbidden": 40,
+      "distinct_object_ids": 40000,
+      "distinct_user_agents": 3,
+      "avg_response_bytes": 60000,
+      "rate_limit_hits": 0,
+      "rate_limit_enforced": false
+    }
+  ]
+}

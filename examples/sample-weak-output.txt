@@ -1,0 +1,60 @@
+API Abuse Detection Analyzer v1.0.0
+API: legacy API under attack (synthetic)  Window: 24 hour(s)
+Abuse-resistance score: 0/100  Grade: F  Verdict: SEVERE ABUSE
+4 endpoint(s), 245000 requests; 13 finding(s), 3 critical.
+
+Findings (most severe first):
+  [CRITICAL] bola_probing on GET /api/users/{id}
+      Evidence: 70000 distinct object IDs touched with a 50% 403/404 probe rate - sequential/random ID enumeration against other users' objects.
+      OWASP API Security Top 10 (2023): API1:2023 Broken Object Level Authorization
+      Fix: Enforce per-object authorization on every request (never trust client-supplied IDs), use unguessable IDs, add object-access anomaly alerts, and cover BOLA cases in automated tests.
+  [CRITICAL] bola_probing on GET /api/v1/items
+      Evidence: 2000 distinct object IDs touched with a 43% 403/404 probe rate - sequential/random ID enumeration against other users' objects.
+      OWASP API Security Top 10 (2023): API1:2023 Broken Object Level Authorization
+      Fix: Enforce per-object authorization on every request (never trust client-supplied IDs), use unguessable IDs, add object-access anomaly alerts, and cover BOLA cases in automated tests.
+  [CRITICAL] credential_stuffing on POST /api/login
+      Evidence: 80000 auth failures (76% failure rate) from 60000 IPs, with 64 success(es) after failures - possible account takeover.
+      OWASP API Security Top 10 (2023): API2:2023 Broken Authentication
+      Fix: Rate-limit and challenge login attempts per IP/account, screen passwords against breached-password lists, enforce MFA, and force resets + session revocation for accounts that succeeded after failure bursts.
+  [HIGH] mfa_not_enforced on (global)
+      Evidence: Credential attacks detected and MFA is not declared as enforced.
+      OWASP API Security Top 10 (2023): API2:2023 Broken Authentication
+      Fix: Enforce MFA (phishing-resistant where possible) so stuffed passwords alone cannot take accounts.
+  [HIGH] missing_rate_limiting on GET /api/users/{id}
+      Evidence: No rate limiting declared on an endpoint with 90000 requests in the window.
+      OWASP API Security Top 10 (2023): API4:2023 Unrestricted Resource Consumption
+      Fix: Enforce per-IP and per-account rate limits with 429 responses and alerting before abuse scales.
+  [HIGH] missing_rate_limiting on GET /api/v1/items
+      Evidence: No rate limiting declared on an endpoint with 15000 requests in the window.
+      OWASP API Security Top 10 (2023): API4:2023 Unrestricted Resource Consumption
+      Fix: Enforce per-IP and per-account rate limits with 429 responses and alerting before abuse scales.
+  [HIGH] missing_rate_limiting on POST /api/export
+      Evidence: No rate limiting declared on an endpoint with 20000 requests in the window (business-critical).
+      OWASP API Security Top 10 (2023): API4:2023 Unrestricted Resource Consumption
+      Fix: Enforce per-IP and per-account rate limits with 429 responses and alerting before abuse scales.
+  [HIGH] scraping on POST /api/export
+      Evidence: 20000 requests, 40.0 requests/IP, 2 distinct user agent(s) - bulk harvesting pattern.
+      OWASP API Security Top 10 (2023): API4:2023 Unrestricted Resource Consumption
+      Fix: Per-client quotas and pagination caps, bot management/fingerprinting, signed or authenticated access for bulk data, and contractual/technical throttling of harvesters.
+  [HIGH] missing_rate_limiting on POST /api/login
+      Evidence: No rate limiting declared on an endpoint with 120000 requests in the window.
+      OWASP API Security Top 10 (2023): API4:2023 Unrestricted Resource Consumption
+      Fix: Enforce per-IP and per-account rate limits with 429 responses and alerting before abuse scales.
+  [MEDIUM] no_alerting on (global)
+      Evidence: Abuse signals present but alerting is not declared; detection depends on someone looking.
+      OWASP API Security Top 10 (2023): API10:2023 Unsafe Consumption of APIs (logging/monitoring)
+      Fix: Alert on auth-failure rate, probe rate, and per-client volume anomalies with an on-call path.
+  [MEDIUM] no_centralized_logging on (global)
+      Evidence: Abuse signals present but centralized API logging is not declared.
+      OWASP API Security Top 10 (2023): API10:2023 Unsafe Consumption of APIs (logging/monitoring)
+      Fix: Ship gateway/auth logs centrally with alerting on the patterns in this report.
+  [MEDIUM] deprecated_endpoint_traffic on GET /api/v1/items
+      Evidence: Deprecated endpoint still received 15000 requests - old versions usually miss current auth fixes.
+      OWASP API Security Top 10 (2023): API9:2023 Improper Inventory Management
+      Fix: Sunset the version, redirect legitimate clients, and monitor until traffic reaches zero.
+  [MEDIUM] resource_abuse on POST /api/export
+      Evidence: Average response 8000000 bytes across 20000 requests - bandwidth/cost exhaustion risk.
+      OWASP API Security Top 10 (2023): API4:2023 Unrestricted Resource Consumption
+      Fix: Cap page sizes and export sizes, compress, cache, and put expensive endpoints behind quotas and timeouts.
+
+Declared-summary analysis only: this tool reads counters you export and never sends traffic to an API.

@@ -1,0 +1,78 @@
+{
+  "tool": "api-abuse-detection-analyzer",
+  "version": "1.0.0",
+  "name": "fintech API (synthetic)",
+  "window_hours": 24,
+  "score": 62,
+  "grade": "C",
+  "verdict": "ABUSE SIGNALS",
+  "endpoints_analyzed": 3,
+  "total_requests": 363000,
+  "endpoints": [
+    {
+      "endpoint": "POST /api/login",
+      "requests": 45000.0,
+      "requests_per_ip": 1.7,
+      "auth_failure_rate": 0.3333,
+      "not_found_rate": 0.0002,
+      "forbidden_rate": 0.0001,
+      "probe_rate": 0.0003,
+      "object_ids_per_1000_requests": 0.0
+    },
+    {
+      "endpoint": "GET /api/accounts/{id}",
+      "requests": 18000.0,
+      "requests_per_ip": 3.0,
+      "auth_failure_rate": 0.0,
+      "not_found_rate": 0.0667,
+      "forbidden_rate": 0.1167,
+      "probe_rate": 0.1833,
+      "object_ids_per_1000_requests": 833.3
+    },
+    {
+      "endpoint": "GET /api/catalog",
+      "requests": 300000.0,
+      "requests_per_ip": 333.3,
+      "auth_failure_rate": 0.0,
+      "not_found_rate": 0.001,
+      "forbidden_rate": 0.0001,
+      "probe_rate": 0.0011,
+      "object_ids_per_1000_requests": 133.3
+    }
+  ],
+  "findings": [
+    {
+      "endpoint": "GET /api/catalog",
+      "pattern": "missing_rate_limiting",
+      "severity": "high",
+      "owasp_api_top10_2023": "API4:2023 Unrestricted Resource Consumption",
+      "evidence": "No rate limiting declared on an endpoint with 300000 requests in the window.",
+      "fix": "Enforce per-IP and per-account rate limits with 429 responses and alerting before abuse scales."
+    },
+    {
+      "endpoint": "POST /api/login",
+      "pattern": "credential_stuffing",
+      "severity": "high",
+      "owasp_api_top10_2023": "API2:2023 Broken Authentication",
+      "evidence": "14000 auth failures (33% failure rate) from 26000 IPs.",
+      "fix": "Rate-limit and challenge login attempts per IP/account, screen passwords against breached-password lists, enforce MFA, and force resets + session revocation for accounts that succeeded after failure bursts."
+    },
+    {
+      "endpoint": "(global)",
+      "pattern": "no_alerting",
+      "severity": "medium",
+      "owasp_api_top10_2023": "API10:2023 Unsafe Consumption of APIs (logging/monitoring)",
+      "evidence": "Abuse signals present but alerting is not declared; detection depends on someone looking.",
+      "fix": "Alert on auth-failure rate, probe rate, and per-client volume anomalies with an on-call path."
+    },
+    {
+      "endpoint": "GET /api/catalog",
+      "pattern": "scraping",
+      "severity": "medium",
+      "owasp_api_top10_2023": "API4:2023 Unrestricted Resource Consumption",
+      "evidence": "300000 requests, 333.3 requests/IP, 3 distinct user agent(s) - bulk harvesting pattern.",
+      "fix": "Per-client quotas and pagination caps, bot management/fingerprinting, signed or authenticated access for bulk data, and contractual/technical throttling of harvesters."
+    }
+  ],
+  "summary": "3 endpoint(s), 363000 requests; 4 finding(s), 0 critical."
+}

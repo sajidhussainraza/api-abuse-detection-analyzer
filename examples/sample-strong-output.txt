@@ -1,0 +1,9 @@
+API Abuse Detection Analyzer v1.0.0
+API: retail API (synthetic)  Window: 24 hour(s)
+Abuse-resistance score: 100/100  Grade: A  Verdict: CLEAN
+3 endpoint(s), 127000 requests; 0 finding(s), 0 critical.
+
+Findings (most severe first):
+  None. No abuse pattern crossed its detection threshold in this window.
+
+Declared-summary analysis only: this tool reads counters you export and never sends traffic to an API.
